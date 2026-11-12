@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly check of the Docker Hub mirror cache size
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

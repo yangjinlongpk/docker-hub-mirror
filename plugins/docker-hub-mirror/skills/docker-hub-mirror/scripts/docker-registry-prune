@@ -1,0 +1,59 @@
+#!/bin/bash
+# Drop the oldest cached repositories when the mirror disk cache exceeds the cap.
+set -u
+
+LIMIT=${MIRROR_CACHE_LIMIT:-$((8 * 1024 * 1024 * 1024))}
+TARGET=${MIRROR_CACHE_TARGET:-$((6 * 1024 * 1024 * 1024))}
+ROOT=/var/lib/docker-registry
+REPOS="$ROOT/docker/registry/v2/repositories"
+CFG=/etc/distribution/config.yml
+
+usage() {
+  du -sb "$ROOT" 2>/dev/null | awk '{print $1}'
+}
+
+used=$(usage)
+used=${used:-0}
+if [ "$used" -lt "$LIMIT" ]; then
+  exit 0
+fi
+
+echo "cache ${used} bytes exceeds ${LIMIT}; pruning toward ${TARGET}"
+systemctl stop docker-registry
+started=0
+cleanup() {
+  if [ "$started" -eq 0 ]; then
+    systemctl start docker-registry || true
+    started=1
+  fi
+}
+trap cleanup EXIT
+
+if [ -d "$REPOS" ]; then
+  while [ "$(usage)" -gt "$TARGET" ]; do
+    oldest=$(find "$REPOS" -mindepth 1 -type d -name _manifests -printf '%T@ %h\n' 2>/dev/null | sort -n | head -1 | cut -d' ' -f2-)
+    if [ -z "$oldest" ] || [ ! -d "$oldest" ]; then
+      echo "no cached repository left to prune"
+      break
+    fi
+    case "$oldest" in
+      "$REPOS"/*) ;;
+      *)
+        echo "refusing to delete $oldest"
+        break
+        ;;
+    esac
+    echo "removing $oldest"
+    rm -rf -- "$oldest"
+    parent=$(dirname "$oldest")
+    while [ "$parent" != "$REPOS" ] && [ -d "$parent" ]; do
+      rmdir "$parent" 2>/dev/null || break
+      parent=$(dirname "$parent")
+    done
+  done
+fi
+
+runuser -u registry -- /usr/local/bin/registry garbage-collect "$CFG" || echo "garbage-collect returned non-zero"
+cleanup
+trap - EXIT
+echo "cache now $(usage) bytes"

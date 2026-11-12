@@ -1,0 +1,23 @@
+[Unit]
+Description=Status page for the Docker Hub mirror
+After=docker-registry.service
+
+[Service]
+Type=simple
+User=registry
+Group=registry
+Environment=MIRROR_HOST=__MIRROR_HOST__
+Environment=MIRROR_CERT=__CERT__
+Environment=MIRROR_CACHE_LIMIT=__MIRROR_CACHE_LIMIT__
+ExecStart=/usr/bin/python3 /usr/local/sbin/docker-mirror-status
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/docker-registry __CERT__
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

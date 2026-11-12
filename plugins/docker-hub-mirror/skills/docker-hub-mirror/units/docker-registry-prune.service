@@ -1,0 +1,9 @@
+[Unit]
+Description=Prune Docker Hub mirror cache when it exceeds the configured cap
+After=docker-registry.service
+
+[Service]
+Type=oneshot
+Environment=MIRROR_CACHE_LIMIT=__MIRROR_CACHE_LIMIT__
+Environment=MIRROR_CACHE_TARGET=__MIRROR_CACHE_TARGET__
+ExecStart=/usr/local/sbin/docker-registry-prune

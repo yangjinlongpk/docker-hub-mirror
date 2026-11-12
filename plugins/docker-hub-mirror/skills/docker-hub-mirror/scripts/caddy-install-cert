@@ -1,0 +1,6 @@
+#!/bin/sh
+# acme.sh reload command. Replace both paths before installing.
+chown root:caddy __CERT__ __KEY__
+chmod 644 __CERT__
+chmod 640 __KEY__
+systemctl reload caddy

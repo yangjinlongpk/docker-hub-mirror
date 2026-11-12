@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "plugins": {
+    "docker-hub-mirror": {
+      "components": {
+        "skills": [
+          {
+            "name": "docker-hub-mirror",
+            "description": "Install or reconfigure a Docker Hub pull-through mirror behind Caddy."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "docker-hub-mirror",
+  "version": "1.0.0",
+  "description": "Install a Docker Hub pull-through mirror on a Debian host that already runs Caddy, with basic auth, a public status page, and a disk cap.",
+  "author": {
+    "name": "yangjinlongpk",
+    "url": "https://github.com/yangjinlongpk"
+  },
+  "repository": "https://github.com/yangjinlongpk/docker-hub-mirror",
+  "keywords": ["docker", "registry", "mirror", "caddy", "镜像中转"]
+}

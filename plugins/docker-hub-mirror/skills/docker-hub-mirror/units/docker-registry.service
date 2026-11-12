@@ -1,0 +1,26 @@
+[Unit]
+Description=Docker Hub pull-through image mirror
+Documentation=https://distribution.github.io/distribution/recipes/mirror/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=registry
+Group=registry
+Environment=OTEL_TRACES_EXPORTER=none
+Environment=GOMAXPROCS=__GOMAXPROCS__
+ExecStart=/usr/local/bin/registry serve /etc/distribution/config.yml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=__MEMORY_MAX__
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/docker-registry
+WorkingDirectory=/var/lib/docker-registry
+
+[Install]
+WantedBy=multi-user.target
